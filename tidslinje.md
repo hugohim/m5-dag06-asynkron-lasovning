@@ -13,26 +13,28 @@ Förklaring:
 
 | Steg | Vad händer | Stacken | Microtask-kön | Task-kön | Utskrift hittills |
 |---|---|---|---|---|---|
-| 1 | setTimeout anropas | | | | |
-| 2 | Promise.resolve().then(...) anropas | | | | |
-| 3 | console.log("sync") | | | | |
-| 4 | Stacken tom: vad körs först? | | | | |
-| 5 | Nästa | | | | |
+| 1 | setTimeout anropas | setTimeout | - | log| -
+| 2 | Promise.resolve().then(...) anropas | Promise | log | log |
+| 3 | console.log("sync") | log ("sync") | Promise | | |
+| 4 | Stacken tom: vad körs först? | promise  | | | |
+| 5 | Nästa | log("timeout") | | | |
 
 ## Snutt 10
 
 | Steg | Vad händer | Stacken | Microtask-kön | Task-kön | Utskrift hittills |
 |---|---|---|---|---|---|
-| 1 | console.log("1") | | | | |
-| 2 | första setTimeout | | | | |
-| 3 | Promise.resolve().then(3) | | | | |
-| 4 | andra setTimeout | | | | |
-| 5 | console.log("6") | | | | |
-| 6 | stacken tom, microtask-kön först | | | | |
-| 7 | första tasken | | | | |
-| 8 | andra tasken | | | | |
-| 9 | microtask 5 | | | | |
+| 1 | console.log("1") |log("1") | | |1 |
+| 2 | första setTimeout | | |log("2") |1|
+| 3 | Promise.resolve().then(3) | | log("3") |log("2") |1 |
+| 4 | andra setTimeout | | log("3") | log("2") log("4")| |
+| 5 | console.log("6") |log("6") | | |1 6 |
+| 6 | stacken tom, microtask-kön först | | log("2") log(4) | |1 6 3 |
+| 7 | första tasken | | |  log("4") | 1 6 3 2 |
+| 8 | andra tasken | | | | 1 6 3 2 4 |
+| 9 | microtask 5 | | | | 1 6 3 2 4 5 |
 
 ## Min förklaring i en mening
 
 Varför kommer en promise-callback före en timer med 0 ms?
+
+Dom lägg i olika köer, microtask kön kör allt i kön sedan körs den första i kön för Task kön.
